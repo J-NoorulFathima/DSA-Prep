@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RisingBrain – Master Data Structures & Algorithms</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1e2430;
+    --border2: #252d3a;
+    --accent: #00e5a0;
+    --accent2: #0af;
+    --accent3: #f59e0b;
+    --text: #e8edf5;
+    --text-muted: #7a8499;
+    --text-dim: #4a5568;
+    --card-glow: rgba(0,229,160,0.06);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ─── BACKGROUND GRID ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,12,16,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: var(--text);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nav-logo-badge {
+    background: var(--accent);
+    color: #000;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px;
+  }
+
+  .nav-tab {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 6px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+
+  .nav-tab.active {
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: border-color 0.2s;
+    min-width: 180px;
+  }
+
+  .search-bar:hover { border-color: var(--border2); }
+  .search-bar input {
+    background: none; border: none; outline: none;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem; width: 100%;
+  }
+  .search-bar input::placeholder { color: var(--text-muted); }
+
+  .kbd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 1px 5px;
+    color: var(--text-dim);
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 72px 2rem 56px;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -80px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse at center, rgba(0,229,160,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,229,160,0.08);
+    border: 1px solid rgba(0,229,160,0.2);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: blink 1.5s infinite;
+  }
+
+  @keyframes blink {
+    0%,100% { opacity:1; } 50% { opacity:0.2; }
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1rem;
+    color: var(--text-muted);
+    max-width: 480px;
+    margin: 0 auto 40px;
+  }
+
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--accent);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+  }
+
+  /* ─── FILTERS ─── */
+  .filters-wrap {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 2rem 28px;
+    max-width: 1200px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+  }
+
+  .filter-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .filter-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    font-size: 0.78rem;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.18s;
+    font-weight: 500;
+  }
+
+  .pill:hover, .pill.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,229,160,0.08);
+  }
+
+  /* ─── MAIN LAYOUT ─── */
+  .main {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem 80px;
+  }
+
+  /* ─── TOPIC SECTION ─── */
+  .topic-section {
+    margin-bottom: 48px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(20px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .topic-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topic-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .topic-meta { flex: 1; }
+
+  .topic-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .topic-desc {
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .topic-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    align-self: flex-start;
+  }
+
+  /* ─── PATTERN CARD ─── */
+  .pattern-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .pattern-card:hover {
+    border-color: var(--border2);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,229,160,0.06);
+  }
+
+  .pattern-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .pattern-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+  }
+
+  .pattern-card.open .pattern-dot { opacity: 1; }
+
+  .pattern-info { flex: 1; }
+
+  .pattern-name {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .pattern-desc {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .pattern-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .progress-bar {
+    width: 80px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    min-width: 28px;
+    text-align: right;
+  }
+
+  .chevron {
+    width: 18px; height: 18px;
+    color: var(--text-dim);
+    transition: transform 0.25s;
+    flex-shrink: 0;
+  }
+
+  .pattern-card.open .chevron { transform: rotate(180deg); }
+
+  /* ─── PROBLEM LIST ─── */
+  .problem-list {
+    display: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .pattern-card.open .problem-list { display: block; }
+
+  .problem-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 20px 11px 42px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .problem-item:last-child { border-bottom: none; }
+  .problem-item:hover { background: var(--surface2); }
+
+  .problem-check {
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border2);
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .problem-check.done {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .problem-check.done::after {
+    content: '';
+    width: 5px; height: 8px;
+    border-right: 2px solid #000;
+    border-bottom: 2px solid #000;
+    transform: rotate(45deg) translate(-1px,-1px);
+  }
+
+  .problem-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    min-width: 24px;
+  }
+
+  .problem-name {
+    flex: 1;
+    font-size: 0.85rem;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .problem-item:hover .problem-name { color: var(--accent); }
+
+  .diff-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  .diff-easy   { background: rgba(0,229,160,0.12); color: var(--accent); }
+  .diff-medium { background: rgba(245,158,11,0.12); color: var(--accent3); }
+  .diff-hard   { background: rgba(239,68,68,0.12);  color: #ef4444; }
+
+  .lc-link {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: color 0.15s;
+  }
+
+  .problem-item:hover .lc-link { color: var(--accent2); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 48px 2rem 32px;
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 40px;
+  }
+
+  .footer-brand p {
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    margin-top: 12px;
+    line-height: 1.6;
+    max-width: 300px;
+  }
+
+  .footer-col h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .footer-links { list-style: none; }
+  .footer-links li { margin-bottom: 8px; }
+  .footer-links a {
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .footer-links a:hover { color: var(--accent); }
+
+  .footer-bottom {
+    max-width: 1200px;
+    margin: 32px auto 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-bottom p {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+
+  .footer-bottom-links {
+    display: flex;
+    gap: 20px;
+  }
+
+  .footer-bottom-links a {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+
+  .footer-bottom-links a:hover { color: var(--text-muted); }
+
+  /* ─── SCROLL TO TOP ─── */
+  #scrollTop {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    width: 40px; height: 40px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    z-index: 50;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+
+  #scrollTop.show { opacity: 1; transform: translateY(0); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 0 1rem; }
+    .search-bar { display: none; }
+    .hero { padding: 48px 1rem 40px; }
+    .main, .filters-wrap { padding-left: 1rem; padding-right: 1rem; }
+    .hero-stats { gap: 20px; }
+    .footer-inner { grid-template-columns: 1fr 1fr; }
+    .footer-brand { grid-column: 1/-1; }
+    .progress-bar { width: 50px; }
+  }
+
+  @media (max-width: 480px) {
+    .footer-inner { grid-template-columns: 1fr; }
+    .nav-tabs { display: none; }
+    .topic-header { flex-wrap: wrap; }
+  }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 80px; right: 28px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-size: 0.82rem;
+    padding: 10px 16px;
+    border-radius: 8px;
+    z-index: 200;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    RisingBrain
+    <span class="nav-logo-badge">RB</span>
+  </a>
+  <div class="nav-tabs">
+    <button class="nav-tab active">Pattern Wise</button>
+    <button class="nav-tab">Last Minute 100</button>
+  </div>
+  <div class="nav-right">
+    <div class="search-bar">
+      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search problems…" id="searchInput"/>
+      <span class="kbd">⌘K</span>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">Pattern-Wise DSA Mastery</div>
+  <h1>RB Sheet for<br/><span>DSA Mastery</span></h1>
+  <p class="hero-sub">Track your journey to cracking the coding interview. Master every pattern, one problem at a time.</p>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-num" id="totalProblems">0</span><span class="stat-label">Problems</span></div>
+    <div class="stat"><span class="stat-num" id="totalTopics">20</span><span class="stat-label">Topics</span></div>
+    <div class="stat"><span class="stat-num" id="totalPatterns">0</span><span class="stat-label">Patterns</span></div>
+    <div class="stat"><span class="stat-num" id="solvedCount">0</span><span class="stat-label">Solved</span></div>
+  </div>
+</section>
+
+<!-- FILTERS -->
+<div class="filters-wrap">
+  <span class="filter-label">Difficulty</span>
+  <div class="filter-pills" id="diffFilter">
+    <button class="pill active" data-diff="all">All</button>
+    <button class="pill" data-diff="easy">Easy</button>
+    <button class="pill" data-diff="medium">Medium</button>
+    <button class="pill" data-diff="hard">Hard</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="main" id="mainContent"></main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="nav-logo" href="#" style="text-decoration:none">RisingBrain <span class="nav-logo-badge">RB</span></a>
+      <p>Master data structures and algorithms with curated problem sheets. Track your progress and ace technical interviews.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul class="footer-links">
+        <li><a href="#">Problem Sheets</a></li>
+        <li><a href="https://www.linkedin.com/in/anjalikumari22" target="_blank">LinkedIn</a></li>
+        <li><a href="https://www.instagram.com/rbanjali.codes" target="_blank">Instagram</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Resources</h4>
+      <ul class="footer-links">
+        <li><a href="https://leetcode.com" target="_blank">LeetCode</a></li>
+        <li><a href="https://www.geeksforgeeks.org" target="_blank">GeeksforGeeks</a></li>
+        <li><a href="https://www.youtube.com/@rbanjalikumari" target="_blank">YouTube</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Rising Brain. All rights reserved.</p>
+    <div class="footer-bottom-links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<button id="scrollTop" aria-label="Scroll to top">
+  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
+</button>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DSA DATA ────────────────────────────────────────────────────────────────
+const DSA_DATA = [
+  {
+    id: "array", name: "Array", icon: "⬛", color: "#00e5a0",
+    desc: "Fundamental collection of elements stored at contiguous memory locations.",
+    patterns: [
+      { id: "two-pointer", name: "Two-Pointer",
+        desc: "Use two indices that move towards or away from each other to reduce redundant comparisons.",
+        problems: [
+          { name: "Two Sum II – Input Array Is Sorted", diff: "medium", lc: "167" },
+          { name: "3Sum", diff: "medium", lc: "15" },
+          { name: "Container With Most Water", diff: "medium", lc: "11" },
+          { name: "Trapping Rain Water", diff: "hard", lc: "42" },
+          { name: "Move Zeroes", diff: "easy", lc: "283" },
+          { name: "Remove Duplicates from Sorted Array", diff: "easy", lc: "26" },
+        ]
+      },
+      { id: "sliding-window", name: "Sliding Window",
+        desc: "Maintain a window of fixed size or expand/shrink it to satisfy a condition.",
+        problems: [
+          { name: "Maximum Average Subarray I", diff: "easy", lc: "643" },
+          { name: "Maximum Sum of Distinct Subarrays With Length K", diff: "medium", lc: "2461" },
+          { name: "Longest Subarray of 1's After Deleting One Element", diff: "medium", lc: "1493" },
+          { name: "Fruit Into Baskets", diff: "medium", lc: "904" },
+          { name: "Minimum Size Subarray Sum", diff: "medium", lc: "209" },
+          { name: "Subarray Product Less Than K", diff: "medium", lc: "713" },
+          { name: "Maximum Number of Vowels in a Substring", diff: "medium", lc: "1456" },
+          { name: "Find K Closest Elements", diff: "medium", lc: "658" },
+        ]
+      },
+      { id: "prefix-sum", name: "Prefix Sum",
+        desc: "Precompute cumulative sums so any subarray or range sum can be answered in O(1).",
+        problems: [
+          { name: "Range Sum Query – Immutable", diff: "easy", lc: "303" },
+          { name: "Subarray Sum Equals K", diff: "medium", lc: "560" },
+          { name: "Contiguous Array", diff: "medium", lc: "525" },
+          { name: "Product of Array Except Self", diff: "medium", lc: "238" },
+          { name: "Running Sum of 1d Array", diff: "easy", lc: "1480" },
+          { name: "Find Pivot Index", diff: "easy", lc: "724" },
+        ]
+      },
+      { id: "kadane", name: "Kadane's Algorithm",
+        desc: "Track the best subarray sum ending at each index and update the global maximum.",
+        problems: [
+          { name: "Maximum Subarray", diff: "medium", lc: "53" },
+          { name: "Maximum Product Subarray", diff: "medium", lc: "152" },
+          { name: "Best Time to Buy and Sell Stock", diff: "easy", lc: "121" },
+          { name: "Circular Subarray Sum", diff: "medium", lc: "918" },
+          { name: "Maximum Sum Circular Subarray", diff: "medium", lc: "918" },
+        ]
+      },
+    ]
+  },
+  {
+    id: "strings", name: "Strings", icon: "🔤", color: "#0af",
+    desc: "Sequence of characters and common string manipulation patterns.",
+    patterns: [
+      { id: "two-pointer-palindrome", name: "Two-Pointer (Palindrome)",
+        desc: "Compare characters from both ends and move inward until the condition fails.",
+        problems: [
+          { name: "Valid Palindrome", diff: "easy", lc: "125" },
+          { name: "Reverse String", diff: "easy", lc: "344" },
+          { name: "Palindrome Linked List", diff: "easy", lc: "234" },
+          { name: "Valid Palindrome II", diff: "easy", lc: "680" },
+          { name: "Longest Palindromic Substring", diff: "medium", lc: "5" },
+        ]
+      },
+      { id: "sliding-window-string", name: "Sliding Window (String)",
+        desc: "Maintain a moving window and adjust its size to satisfy character constraints.",
+        problems: [
+          { name: "Longest Substring Without Repeating Characters", diff: "medium", lc: "3" },
+          { name: "Minimum Window Substring", diff: "hard", lc: "76" },
+          { name: "Permutation in String", diff: "medium", lc: "567" },
+          { name: "Find All Anagrams in a String", diff: "medium", lc: "438" },
+          { name: "Longest Repeating Character Replacement", diff: "medium", lc: "424" },
+          { name: "Maximum Number of Vowels in a Substring of Given Length", diff: "medium", lc: "1456" },
+        ]
+      },
+    ]
+  },
+  {
+    id: "binary-search", name: "Binary Search", icon: "🔍", color: "#f59e0b",
+    desc: "Efficient search algorithm that divides the search interval in half.",
+    patterns: [
+      { id: "classic-bs", name: "Classic Binary Search",
+        desc: "Divide-and-conquer → narrow search space in sorted array.",
+        problems: [
+          { name: "Binary Search", diff: "easy", lc: "704" },
+          { name: "Search in Rotated Sorted Array", diff: "medium", lc: "33" },
+          { name: "Find Minimum in Rotated Sorted Array", diff: "medium", lc: "153" },
+          { name: "Peak Index in a Mountain Array", diff: "medium", lc: "852" },
+          { name: "Find Peak Element", diff: "medium", lc: "162" },
+          { name: "Guess Number Higher or Lower", diff: "easy", lc: "374" },
+        ]
+      },
+      { id: "lower-upper-bound", name: "Lower / Upper Bound",
+        desc: "Find first/last occurrence or smallest/largest index satisfying a condition.",
+        problems: [
+          { name: "Find First and Last Position of Element in Sorted Array", diff: "medium", lc: "34" },
+          { name: "Count of Smaller Numbers After Self", diff: "hard", lc: "315" },
+          { name: "Search a 2D Matrix II", diff: "medium", lc: "240" },
+          { name: "Median of Two Sorted Arrays", diff: "hard", lc: "4" },
+          { name: "Kth Smallest Element in Sorted Matrix", diff: "medium", lc: "378" },
+        ]
+      },
+      { id: "bs-on-answers", name: "Binary Search on Answers",
+        desc: "Treat answer space as sorted → binary search to find minimum/maximum feasible value.",
+        problems: [
+          { name: "Koko Eating Bananas", diff: "medium", lc: "875" },
+          { name: "Minimum Number of Days to Make m Bouquets", diff: "medium", lc: "1482" },
+          { name: "Capacity To Ship Packages Within D Days", diff: "medium", lc: "1011" },
+          { name: "Split Array Largest Sum", diff: "hard", lc: "410" },
+          { name: "Magnetic Force Between Two Balls", diff: "medium", lc: "1552" },
+          { name: "Minimize Max Distance to Gas Station", diff: "hard", lc: "774" },
+          { name: "Find the Smallest Divisor Given a Threshold", diff: "medium", lc: "1283" },
+          { name: "Minimized Maximum of Products Distributed to Any Store", diff: "medium", lc: "2064" },
+        ]
+      },
+      { id: "bs-2d", name: "Search in 2D Matrix",
+        desc: "Apply binary search row-wise / column-wise or flattened array.",
+        problems: [
+          { name: "Search a 2D Matrix", diff: "medium", lc: "74" },
+          { name: "Search a 2D Matrix II", diff: "medium", lc: "240" },
+          { name: "Kth Smallest Element in Sorted Matrix", diff: "medium", lc: "378" },
+          { name: "Row With Maximum Ones", diff: "easy", lc: "2643" },
+        ]
+      },
+    ]
+  },
+  {
+    id: "stack", name: "Stack", icon: "📚", color: "#a78bfa",
+    desc: "LIFO (Last In First Out) data structure patterns.",
+    patterns: [
+      { id: "monotonic-stack", name: "Monotonic Stack",
+        desc: "Maintain a monotonic increasing/decreasing stack to find next/prev greater/smaller.",
+        problems: [
+          { name: "Daily Temperatures", diff: "medium", lc: "739" },
+          { name: "Next Greater Element I", diff: "easy", lc: "496" },
+          { name: "Largest Rectangle in Histogram", diff: "hard", lc: "84" },
+          { name: "Maximal Rectangle", diff: "hard", lc: "85" },
+          { name: "Asteroid Collision", diff: "medium", lc: "735" },
+          { name: "Sum of Subarray Minimums", diff: "medium", lc: "907" },
+          { name: "Online Stock Span", diff: "medium", lc: "901" },
+        ]
+      },
+      { id: "expression-eval", name: "Expression Evaluation",
+        desc: "Use two stacks or postfix evaluation to handle numbers and operators efficiently.",
+        problems: [
+          { name: "Basic Calculator", diff: "hard", lc: "224" },
+          { name: "Evaluate Reverse Polish Notation", diff: "medium", lc: "150" },
+          { name: "Basic Calculator II", diff: "medium", lc: "227" },
+          { name: "Decode String", diff: "medium", lc: "394" },
+        ]
+      },
+      { id: "stack-simulation", name: "Stack Simulation / Undo Operation",
+        desc: "Simulate operations using a stack → pop on undo, remove adjacent duplicates.",
+        problems: [
+          { name: "Remove All Adjacent Duplicates In String", diff: "easy", lc: "1047" },
+          { name: "Backspace String Compare", diff: "easy", lc: "844" },
+          { name: "Remove All Adjacent Duplicates in String II", diff: "medium", lc: "1209" },
+          { name: "Zuma Game", diff: "hard", lc: "488" },
+        ]
+      },
+      { id: "parenthesis", name: "Parenthesis & Scoring",
+        desc: "Push opening symbols and validate closing ones; sometimes track count or score.",
+        problems: [
+          { name: "Valid Parentheses", diff: "easy", lc: "20" },
+          { name: "Score of Parentheses", diff: "medium", lc: "856" },
+          { name: "Minimum Add to Make Parentheses Valid", diff: "medium", lc: "921" },
+          { name: "Minimum Remove to Make Valid Parentheses", diff: "medium", lc: "1249" },
+        ]
+      },
+      { id: "stack-design", name: "Stack-Based Design",
+        desc: "Use two stacks to implement another data structure or maintain extra info.",
+        problems: [
+          { name: "Min Stack", diff: "medium", lc: "155" },
+          { name: "Implement Queue using Stacks", diff: "easy", lc: "232" },
+          { name: "Maximum Frequency Stack", diff: "hard", lc: "895" },
+          { name: "Design Browser History", diff: "medium", lc: "1472" },
+          { name: "LRU Cache", diff: "medium", lc: "146" },
+        ]
+      },
+      { id: "stack-greedy", name: "Stack + Greedy",
+        desc: "Combine stack properties with greedy choices to optimize strings or numbers.",
+        problems: [
+          { name: "Remove K Digits", diff: "medium", lc: "402" },
+          { name: "Create Maximum Number", diff: "hard", lc: "321" },
+          { name: "132 Pattern", diff: "medium", lc: "456" },
+          { name: "Largest Number", diff: "medium", lc: "179" },
+          { name: "Monotone Increasing Digits", diff: "medium", lc: "738" },
+        ]
+      },
+      { id: "recursive-stack", name: "Recursive Stack",
+        desc: "Handle top/head element recursively → recurse on remaining stack/list → combine.",
+        problems: [
+          { name: "Sort a Stack using Recursion", diff: "medium", lc: "" },
+          { name: "Reverse a Stack using Recursion", diff: "medium", lc: "" },
+          { name: "Delete Middle Element of a Stack", diff: "medium", lc: "" },
+        ]
+      },
+    ]
+  },
+  {
+    id: "recursion", name: "Recursion", icon: "🔄", color: "#38bdf8",
+    desc: "Solving problems by breaking them down into smaller, self-similar subproblems.",
+    patterns: [
+      { id: "linear-recursion", name: "Linear Recursion",
+        desc: "Solve problems by reducing them to a simpler instance of the same problem.",
+        problems: [
+          { name: "Pow(x, n)", diff: "medium", lc: "50" },
+          { name: "Climbing Stairs", diff: "easy", lc: "70" },
+          { name: "Fibonacci Number", diff: "easy", lc: "509" },
+          { name: "Reverse Linked List", diff: "easy", lc: "206" },
+        ]
+      },
+      { id: "non-linear-recursion", name: "Non-Linear Recursion",
+        desc: "Make multiple recursive calls at each step to explore different branches.",
+        problems: [
+          { name: "Generate Parentheses", diff: "medium", lc: "22" },
+          { name: "Subsets", diff: "medium", lc: "78" },
+          { name: "Permutations", diff: "medium", lc: "46" },
+          { name: "Letter Combinations of a Phone Number", diff: "medium", lc: "17" },
+        ]
+      },
+      { id: "divide-conquer", name: "Divide & Conquer",
+        desc: "Divide the problem into smaller subproblems, solve them recursively, and combine results.",
+        problems: [
+          { name: "Merge Sort", diff: "medium", lc: "" },
+          { name: "Quick Sort", diff: "medium", lc: "" },
+          { name: "Merge k Sorted Lists", diff: "hard", lc: "23" },
+          { name: "Majority Element", diff: "easy", lc: "169" },
+          { name: "Count of Inversions", diff: "hard", lc: "" },
+        ]
+      },
+      { id: "recursion-ll-stack", name: "Recursion on LinkedList/Stack",
+        desc: "Process data structures recursively by handling the first/last element and recursing on the rest.",
+        problems: [
+          { name: "Reverse Linked List", diff: "easy", lc: "206" },
+          { name: "Swap Nodes in Pairs", diff: "medium", lc: "24" },
+          { name: "Flatten a Multilevel Doubly Linked List", diff: "medium", lc: "430" },
+          { name: "Sort List", diff: "medium", lc: "148" },
+        ]
+      },
+      { id: "subsequences-recursion", name: "Subsequences",
+        desc: "Explore all possible subsets by choosing to include or exclude each element.",
+        problems: [
+          { name: "Subsets", diff: "medium", lc: "78" },
+          { name: "Subsets II", diff: "medium", lc: "90" },
+          { name: "Non-decreasing Subsequences", diff: "medium", lc: "491" },
+        ]
+      },
+    ]
+  },
+  {
+    id: "linked-list", name: "Linked List", icon: "🔗", color: "#fb923c",
+    desc: "Linear data structure where elements are not stored at contiguous memory locations.",
+    patterns: [
+      { id: "ll-basic", name: "Basic Operations",
+        desc: "Directly manipulate pointers to insert, delete, traverse, and get length.",
+        problems: [
+          { name: "Reverse Linked List", diff: "easy", lc: "206" },
+          { name: "Merge Two Sorted Lists", diff: "easy", lc: "21" },
+          { name: "Linked List Cycle", diff: "easy", lc: "141" },
+          { name: "Remove Nth Node From End of List", diff: "medium", lc: "19" },
+          { name: "Intersection of Two Linked Lists", diff: "easy", lc: "160" },
+        ]
+      },
+      { id: "fast-slow", name: "Fast and Slow Pointers",
+        desc: "Use two pointers at different speeds to detect cycles, middle node, or duplicates.",
+        problems: [
+          { name: "Linked List Cycle", diff: "easy", lc: "141" },
+          { name: "Linked List Cycle II", diff: "medium", lc: "142" },
+          { name: "Middle of the Linked List", diff: "easy", lc: "876" },
+          { name: "Happy Number", diff: "easy", lc: "202" },
+        ]
+      },
+      { id: "reversal-pattern", name: "Reversal Pattern",
+        desc: "Reverse entire list, partial list, or groups to reorder nodes.",
+        problems: [
+          { name: "Reverse Linked List", diff: "easy", lc: "206" },
+          { name: "Reverse Linked List II", diff: "medium", lc: "92" },
+          { name: "Reverse Nodes in k-Group", diff: "hard", lc: "25" },
+          { name: "Rotate List", diff: "medium", lc: "61" },
+          { name: "Palindrome Linked List", diff: "easy", lc: "234" },
+          { name: "Reorder List", diff: "medium", lc: "143" },
+        ]
+      },
+      { id: "ll-merge-sort", name: "Merge / Sort",
+        desc: "Merge sorted lists, sort list using merge sort, or reorder using middle + reverse + merge.",
+        problems: [
+          { name: "Merge Two Sorted Lists", diff: "easy", lc: "21" },
+          { name: "Merge k Sorted Lists", diff: "hard", lc: "23" },
+          { name: "Sort List", diff: "medium", lc: "148" },
+          { name: "Insertion Sort List", diff: "medium", lc: "147" },
+          { name: "Reorder List", diff: "medium", lc: "143" },
+        ]
+      },
+      { id: "ll-stack", name: "Linked List + Stack",
+        desc: "Use a stack to handle backward traversal, carry logic, or next greater node.",
+        problems: [
+          { name: "Add Two Numbers", diff: "medium", lc: "2" },
+          { name: "Add Two Numbers II", diff: "medium", lc: "445" },
+          { name: "Next Greater Node In Linked List", diff: "medium", lc: "1019" },
+          { name: "Remove Zero Sum Consecutive Nodes from Linked List", diff: "medium", lc: "1171" },
+        ]
+      },
+    ]
+  },
+  {
+    id: "dll", name: "Double Linked List", icon: "↔️", color: "#e879f9",
+    desc: "Linked List with navigation in both forward and backward directions.",
+    patterns: [
+      { id: "dll-basic", name: "Basic DLL Operations",
+        desc: "Maintain prev and next pointers carefully for insert, delete, traversal; use DLL + HashMap for O(1) cache operations.",
+        problems: [
+          { name: "LRU Cache", diff: "medium", lc: "146" },
+          { name: "LFU Cache", diff: "hard", lc: "460" },
+          { name: "Design Linked List", diff: "medium", lc: "707" },
+          { name: "Flatten a Multilevel Doubly Linked List", diff: "medium", lc: "430" },
+          { name: "All O(1) Data Structure", diff: "hard", lc: "432" },
+          { name: "Design Browser History", diff: "medium", lc: "1472" },
+        ]
+      },
+      { id: "dll-merge-sort", name: "Merge / Sort / Reorder",
+        desc: "Use DLL properties (prev/next) to efficiently merge, sort, reorder, flatten, or perform pointer-based checks.",
+        problems: [
+          { name: "Sort List", diff: "medium", lc: "148" },
+          { name: "Merge k Sorted Lists", diff: "hard", lc: "23" },
+          { name: "Flatten a Multilevel Doubly Linked List", diff: "medium", lc: "430" },
+        ]
+      },
+    ]
+  },
+  {
+    id: "hashmap", name: "HashMap", icon: "#️⃣", color: "#4ade80",
+    desc: "Key-value pair data structure for O(1) average time complexity lookups.",
+    patterns: [
+      { id: "freq-map", name: "Frequency Map / Counting",
+        desc: "Count elements to find majority, top-k frequent, or sort by frequency.",
+        problems: [
+          { name: "Top K Frequent Elements", diff: "medium", lc: "347" },
+          { name: "Majority Element", diff: "easy", lc: "169" },
+          { name: "Sort Characters By Frequency", diff: "medium", lc: "451" },
+          { name: "Word Frequency", diff: "easy", lc: "" },
+        ]
+      },
+      { id: "prefix-sum-map", name: "Prefix-Sum with Map",
+        desc: "Track cumulative sums; map stores first occurrence → solve subarray sum problems.",
+        problems: [
+          { name: "Subarray Sum Equals K", diff: "medium", lc: "560" },
+          { name: "Contiguous Array", diff: "medium", lc: "525" },
+          { name: "Longest Subarray with Sum K", diff: "medium", lc: "" },
+          { name: "Count Number of Nice Subarrays", diff: "medium", lc: "1248" },
+        ]
+      },
+      { id: "sliding-window-hashmap", name: "Sliding Window + HashMap",
+        desc: "Maintain counts in a moving window → expand/shrink → track longest/shortest.",
+        problems: [
+          { name: "Longest Substring Without Repeating Characters", diff: "medium", lc: "3" },
+          { name: "Minimum Window Substring", diff: "hard", lc: "76" },
+          { name: "Longest Substring with At Most Two Distinct Characters", diff: "medium", lc: "159" },
+          { name: "Fruit Into Baskets", diff: "medium", lc: "904" },
+          { name: "Subarrays with K Different Integers", diff: "hard", lc: "992" },
+        ]
+      },
+    ]
+  },
+  {
+    id: "heap", name: "Heap", icon: "🏔️", color: "#f472b6",
+    desc: "Priority Queue data structure for efficient retrieval of highest/lowest priority elements.",
+    patterns: [
+      { id: "top-k", name: "Top-K Elements",
+        desc: "Use min-heap for top-k largest, max-heap for top-k smallest → maintain heap of size k.",
+        problems: [
+          { name: "Kth Largest Element in an Array", diff: "medium", lc: "215" },
+          { name: "Top K Frequent Elements", diff: "medium", lc: "347" },
+          { name: "K Closest Points to Origin", diff: "medium", lc: "973" },
+          { name: "Kth Largest Element in a Stream", diff: "easy", lc: "703" },
+          { name: "Find K Pairs with Smallest Sums", diff: "medium", lc: "373" },
+          { name: "Sort Characters By Frequency", diff: "medium", lc: "451" },
+        ]
+      },
+      { id: "merge-k-sorted", name: "Merge K Sorted",
+        desc: "Use min-heap to merge multiple sorted arrays/lists efficiently.",
+        problems: [
+          { name: "Merge k Sorted Lists", diff: "hard", lc: "23" },
+          { name: "Kth Smallest Element in a Sorted Matrix", diff: "medium", lc: "378" },
+          { name: "Smallest Range Covering Elements from K Lists", diff: "hard", lc: "632" },
+        ]
+      },
+      { id: "heap-sliding-window", name: "Heap with Sliding Window",
+        desc: "Maintain a heap of elements in the window → pop outdated elements → track maximum.",
+        problems: [
+          { name: "Sliding Window Maximum", diff: "hard", lc: "239" },
+          { name: "Minimum Cost to Hire K Workers", diff: "hard", lc: "857" },
+          { name: "Maximize Sum Of Array After K Negations", diff: "easy", lc: "1005" },
+        ]
+      },
+      { id: "heap-impl", name: "Implementation of Heap",
+        desc: "Design heap.",
+        problems: [
+          { name: "Kth Largest Element in an Array", diff: "medium", lc: "215" },
+          { name: "Last Stone Weight", diff: "easy", lc: "1046" },
+          { name: "Maximum Frequency Stack", diff: "hard", lc: "895" },
+        ]
+      },
+      { id: "huffman", name: "Huffman Pattern",
+        desc: "Repeatedly combine the two smallest elements to minimize the total cost.",
+        problems: [
+          { name: "Minimum Cost to Connect Sticks", diff: "medium", lc: "1167" },
+          { name: "Task Scheduler", diff: "medium", lc: "621" },
+          { name: "Reorganize String", diff: "medium", lc: "767" },
+          { name: "IPO", diff: "hard", lc: "502" },
+          { name: "Find Median from Data Stream", diff: "hard", lc: "295" },
+        ]
+      },
+    ]
+  },
+  {
+    id: "tree", name: "Tree", icon: "🌳", color: "#34d399",
+    desc: "Hierarchical data structure with a root value and subtrees of children.",
+    patterns: [
+      { id: "dfs-traversals", name: "DFS Traversals",
+        desc: "Standard DFS → used for max depth, path sums, subtree calculations.",
+        problems: [
+          { name: "Maximum Depth of Binary Tree", diff: "easy", lc: "104" },
+          { name: "Diameter of Binary Tree", diff: "easy", lc: "543" },
+          { name: "Path Sum", diff: "easy", lc: "112" },
+          { name: "Path Sum II", diff: "medium", lc: "113" },
+          { name: "Binary Tree Maximum Path Sum", diff: "hard", lc: "124" },
+          { name: "Symmetric Tree", diff: "easy", lc: "101" },
+          { name: "Invert Binary Tree", diff: "easy", lc: "226" },
+          { name: "Count Good Nodes in Binary Tree", diff: "medium", lc: "1448" },
+          { name: "Flatten Binary Tree to Linked List", diff: "medium", lc: "114" },
+          { name: "Sum Root to Leaf Numbers", diff: "medium", lc: "129" },
+          { name: "Balanced Binary Tree", diff: "easy", lc: "110" },
+          { name: "Same Tree", diff: "easy", lc: "100" },
+          { name: "Subtree of Another Tree", diff: "easy", lc: "572" },
+          { name: "House Robber III", diff: "medium", lc: "337" },
+          { name: "Distribute Coins in Binary Tree", diff: "medium", lc: "979" },
+        ]
+      },
+      { id: "bfs-tree", name: "BFS / Level-Order",
+        desc: "Use queue → traverse level by level → calculate sums, averages, or side views.",
+        problems: [
+          { name: "Binary Tree Level Order Traversal", diff: "medium", lc: "102" },
+          { name: "Binary Tree Right Side View", diff: "medium", lc: "199" },
+          { name: "Average of Levels in Binary Tree", diff: "easy", lc: "637" },
+          { name: "Maximum Width of Binary Tree", diff: "medium", lc: "662" },
+          { name: "Zigzag Level Order Traversal", diff: "medium", lc: "103" },
+        ]
+      },
+      { id: "lca-tree", name: "Lowest Common Ancestor",
+        desc: "DFS recursion or parent-pointer mapping → find common ancestor efficiently.",
+        problems: [
+          { name: "Lowest Common Ancestor of a Binary Tree", diff: "medium", lc: "236" },
+          { name: "Lowest Common Ancestor of Deepest Leaves", diff: "medium", lc: "1123" },
+          { name: "Maximum Difference Between Node and Ancestor", diff: "medium", lc: "1026" },
+        ]
+      },
+      { id: "serialization", name: "Serialization / Construction",
+        desc: "Preorder / level-order encode-decode → reconstruct tree or flatten.",
+        problems: [
+          { name: "Serialize and Deserialize Binary Tree", diff: "hard", lc: "297" },
+          { name: "Construct Binary Tree from Preorder and Inorder Traversal", diff: "medium", lc: "105" },
+          { name: "Construct Binary Tree from Inorder and Postorder Traversal", diff: "medium", lc: "106" },
+          { name: "Construct Binary Tree from Preorder and Postorder Traversal", diff: "medium", lc: "889" },
+          { name: "Populating Next Right Pointers in Each Node", diff: "medium", lc: "116" },
+        ]
+      },
+    ]
+  },
+  {
+    id: "bst", name: "Binary Search Tree", icon: "🔀", color: "#a3e635",
+    desc: "Tree data structure where left child < root < right child.",
+    patterns: [
+      { id: "bst-ops", name: "BST Operations",
+        desc: "Leverage BST property (left < root < right) for search, insertion, deletion, and range queries.",
+        problems: [
+          { name: "Validate Binary Search Tree", diff: "medium", lc: "98" },
+          { name: "Search in a Binary Search Tree", diff: "easy", lc: "700" },
+          { name: "Insert into a Binary Search Tree", diff: "medium", lc: "701" },
+          { name: "Delete Node in a BST", diff: "medium", lc: "450" },
+          { name: "Kth Smallest Element in a BST", diff: "medium", lc: "230" },
+          { name: "Convert Sorted Array to Binary Search Tree", diff: "easy", lc: "108" },
+          { name: "Two Sum IV - Input is a BST", diff: "easy", lc: "653" },
+          { name: "Range Sum of BST", diff: "easy", lc: "938" },
+        ]
+      },
+      { id: "bst-lca", name: "LCA & Range Queries",
+        desc: "Use BST property → traverse from root to find split point → LCA.",
+        problems: [
+          { name: "Lowest Common Ancestor of a BST", diff: "medium", lc: "235" },
+          { name: "All Elements in Two Binary Search Trees", diff: "medium", lc: "1305" },
+          { name: "Balance a Binary Search Tree", diff: "medium", lc: "1382" },
+          { name: "Recover Binary Search Tree", diff: "medium", lc: "99" },
+        ]
+      },
+    ]
+  },
+  {
+    id: "graph", name: "Graph", icon: "🕸️", color: "#60a5fa",
+    desc: "Non-linear data structure consisting of nodes and edges.",
+    patterns: [
+      { id: "bfs-graph", name: "BFS (Unweighted Path)",
+        desc: "Standard BFS → track distance/levels → queue-based traversal → multi-source if needed.",
+        problems: [
+          { name: "Rotting Oranges", diff: "medium", lc: "994" },
+          { name: "01 Matrix", diff: "medium", lc: "542" },
+          { name: "Shortest Path in Binary Matrix", diff: "medium", lc: "1091" },
+          { name: "Word Ladder", diff: "hard", lc: "127" },
+          { name: "Walls and Gates", diff: "medium", lc: "286" },
+          { name: "Snakes and Ladders", diff: "medium", lc: "909" },
+        ]
+      },
+      { id: "dfs-graph", name: "DFS (Connectivity)",
+        desc: "DFS recursion or stack → track visited → identify connected components or detect cycles.",
+        problems: [
+          { name: "Number of Islands", diff: "medium", lc: "200" },
+          { name: "Max Area of Island", diff: "medium", lc: "695" },
+          { name: "Flood Fill", diff: "easy", lc: "733" },
+          { name: "Clone Graph", diff: "medium", lc: "133" },
+          { name: "Number of Connected Components in Undirected Graph", diff: "medium", lc: "323" },
+          { name: "Course Schedule", diff: "medium", lc: "207" },
+          { name: "Pacific Atlantic Water Flow", diff: "medium", lc: "417" },
+          { name: "Surrounded Regions", diff: "medium", lc: "130" },
+          { name: "Path With Minimum Effort", diff: "medium", lc: "1631" },
+          { name: "Count Sub Islands", diff: "medium", lc: "1905" },
+          { name: "Number of Enclaves", diff: "medium", lc: "1020" },
+          { name: "Find if Path Exists in Graph", diff: "easy", lc: "1971" },
+        ]
+      },
+      { id: "topological-sort", name: "Topological Sort",
+        desc: "DFS postorder or BFS (Kahn's algorithm) → order nodes respecting dependencies.",
+        problems: [
+          { name: "Course Schedule", diff: "medium", lc: "207" },
+          { name: "Course Schedule II", diff: "medium", lc: "210" },
+          { name: "Alien Dictionary", diff: "hard", lc: "269" },
+          { name: "Minimum Height Trees", diff: "medium", lc: "310" },
+          { name: "Sort Items by Groups Respecting Dependencies", diff: "hard", lc: "1203" },
+          { name: "Sequence Reconstruction", diff: "medium", lc: "444" },
+          { name: "Largest Color Value in a Directed Graph", diff: "hard", lc: "1857" },
+        ]
+      },
+      { id: "mst-union-find", name: "MST / Union-Find",
+        desc: "Use Kruskal's / Prim's algorithm or Union-Find → find MST, minimum cost connections.",
+        problems: [
+          { name: "Number of Connected Components", diff: "medium", lc: "323" },
+          { name: "Redundant Connection", diff: "medium", lc: "684" },
+          { name: "Accounts Merge", diff: "medium", lc: "721" },
+          { name: "Min Cost to Connect All Points", diff: "medium", lc: "1584" },
+          { name: "Find Critical and Pseudo-Critical Edges in MST", diff: "hard", lc: "1489" },
+          { name: "Number of Operations to Make Network Connected", diff: "medium", lc: "1319" },
+          { name: "Satisfiability of Equality Equations", diff: "medium", lc: "990" },
+        ]
+      },
+      { id: "dijkstra", name: "Dijkstra (Weighted)",
+        desc: "Use priority queue → relax edges → track shortest distances.",
+        problems: [
+          { name: "Network Delay Time", diff: "medium", lc: "743" },
+          { name: "Path With Minimum Effort", diff: "medium", lc: "1631" },
+          { name: "Cheapest Flights Within K Stops", diff: "medium", lc: "787" },
+          { name: "Find the City With the Smallest Number of Neighbors", diff: "medium", lc: "1334" },
+          { name: "Path with Maximum Probability", diff: "medium", lc: "1514" },
+          { name: "Swim in Rising Water", diff: "hard", lc: "778" },
+          { name: "K Shortest Paths", diff: "hard", lc: "" },
+        ]
+      },
+      { id: "bellman-ford", name: "Bellman-Ford",
+        desc: "Relax all edges V-1 times → detect negative cycles.",
+        problems: [
+          { name: "Cheapest Flights Within K Stops", diff: "medium", lc: "787" },
+          { name: "Bellman-Ford Algorithm", diff: "medium", lc: "" },
+          { name: "Negative Cycle Detection", diff: "hard", lc: "" },
+        ]
+      },
+      { id: "floyd-warshall", name: "Floyd-Warshall",
+        desc: "DP over adjacency matrix → shortest paths between all pairs of nodes.",
+        problems: [
+          { name: "Find the City With Smallest Number of Neighbors at a Threshold Distance", diff: "medium", lc: "1334" },
+          { name: "Network Delay Time", diff: "medium", lc: "743" },
+          { name: "Number of Paths of Length K", diff: "hard", lc: "" },
+        ]
+      },
+    ]
+  },
+  {
+    id: "backtracking", name: "Backtracking", icon: "⏪", color: "#f87171",
+    desc: "Algorithmic technique for solving problems recursively by trying to build a solution incrementally.",
+    patterns: [
+      { id: "choice-backtracking", name: "Choice-Based Backtracking",
+        desc: "Generate all possible combinations, subsets, or permutations.",
+        problems: [
+          { name: "Subsets", diff: "medium", lc: "78" },
+          { name: "Subsets II", diff: "medium", lc: "90" },
+          { name: "Permutations", diff: "medium", lc: "46" },
+          { name: "Permutations II", diff: "medium", lc: "47" },
+          { name: "Combinations", diff: "medium", lc: "77" },
+          { name: "Combination Sum", diff: "medium", lc: "39" },
+          { name: "Combination Sum II", diff: "medium", lc: "40" },
+          { name: "Combination Sum III", diff: "medium", lc: "216" },
+          { name: "Letter Combinations of a Phone Number", diff: "medium", lc: "17" },
+          { name: "Beautiful Arrangement", diff: "medium", lc: "526" },
+        ]
+      },
+      { id: "constraint-backtracking", name: "Constraint-Based Backtracking",
+        desc: "At each step, choose whether to include an element → explore all subsets/choices recursively.",
+        problems: [
+          { name: "N-Queens", diff: "hard", lc: "51" },
+          { name: "Sudoku Solver", diff: "hard", lc: "37" },
+          { name: "Word Search", diff: "medium", lc: "79" },
+          { name: "Palindrome Partitioning", diff: "medium", lc: "131" },
+          { name: "Restore IP Addresses", diff: "medium", lc: "93" },
+        ]
+      },
+      { id: "grid-backtracking", name: "Grid / Path Backtracking",
+        desc: "Move in grid recursively → explore all valid paths → backtrack after each move.",
+        problems: [
+          { name: "Word Search", diff: "medium", lc: "79" },
+          { name: "Unique Paths III", diff: "hard", lc: "980" },
+          { name: "Rat in a Maze", diff: "medium", lc: "" },
+          { name: "Knight's Tour", diff: "hard", lc: "" },
+          { name: "Path with Maximum Gold", diff: "medium", lc: "1219" },
+        ]
+      },
+      { id: "decision-tree-backtracking", name: "Decision Tree / Sequence Generation",
+        desc: "Generate sequences or strings recursively by making a choice at each step.",
+        problems: [
+          { name: "Generate Parentheses", diff: "medium", lc: "22" },
+          { name: "Expression Add Operators", diff: "hard", lc: "282" },
+          { name: "Different Ways to Add Parentheses", diff: "medium", lc: "241" },
+          { name: "Scramble String", diff: "hard", lc: "87" },
+        ]
+      },
+    ]
+  },
+  {
+    id: "greedy", name: "Greedy", icon: "💰", color: "#fbbf24",
+    desc: "Algorithm paradigm making the locally optimal choice at each step.",
+    patterns: [
+      { id: "intervals-reach", name: "Intervals & Reach",
+        desc: "Sort intervals or extend reach as far as possible from current position.",
+        problems: [
+          { name: "Jump Game", diff: "medium", lc: "55" },
+          { name: "Jump Game II", diff: "medium", lc: "45" },
+          { name: "Non-overlapping Intervals", diff: "medium", lc: "435" },
+          { name: "Merge Intervals", diff: "medium", lc: "56" },
+          { name: "Minimum Number of Arrows to Burst Balloons", diff: "medium", lc: "452" },
+          { name: "Task Scheduler", diff: "medium", lc: "621" },
+          { name: "Meeting Rooms II", diff: "medium", lc: "253" },
+          { name: "Insert Interval", diff: "medium", lc: "57" },
+          { name: "Video Stitching", diff: "medium", lc: "1024" },
+          { name: "Minimum Number of Taps to Open to Water a Garden", diff: "hard", lc: "1326" },
+        ]
+      },
+      { id: "sorting-local-choice", name: "Sorting / Local Choice",
+        desc: "Sort array or select elements → make locally optimal choice → achieve global optimum.",
+        problems: [
+          { name: "Assign Cookies", diff: "easy", lc: "455" },
+          { name: "Candy", diff: "hard", lc: "135" },
+          { name: "Gas Station", diff: "medium", lc: "134" },
+          { name: "Lemonade Change", diff: "easy", lc: "860" },
+          { name: "Two City Scheduling", diff: "medium", lc: "1029" },
+          { name: "Minimum Cost to Move Chips to The Same Position", diff: "easy", lc: "1217" },
+          { name: "Maximum Profit in Job Scheduling", diff: "hard", lc: "1235" },
+          { name: "Partition Labels", diff: "medium", lc: "763" },
+        ]
+      },
+    ]
+  },
+  {
+    id: "dp", name: "Dynamic Programming", icon: "🧩", color: "#c084fc",
+    desc: "Optimization method involving breaking down problems into simpler subproblems and storing their solutions.",
+    patterns: [
+      { id: "1d-dp", name: "1D / Linear DP",
+        desc: "Track optimal solution using a 1D array → sequences, sums, or counts.",
+        problems: [
+          { name: "Climbing Stairs", diff: "easy", lc: "70" },
+          { name: "House Robber", diff: "medium", lc: "198" },
+          { name: "House Robber II", diff: "medium", lc: "213" },
+          { name: "Decode Ways", diff: "medium", lc: "91" },
+          { name: "Coin Change", diff: "medium", lc: "322" },
+        ]
+      },
+      { id: "2d-dp", name: "2D / Grid DP",
+        desc: "Use 2D array → track states for row/column → movement or path constraints.",
+        problems: [
+          { name: "Unique Paths", diff: "medium", lc: "62" },
+          { name: "Unique Paths II", diff: "medium", lc: "63" },
+          { name: "Minimum Path Sum", diff: "medium", lc: "64" },
+          { name: "Triangle", diff: "medium", lc: "120" },
+          { name: "Cherry Pickup", diff: "hard", lc: "741" },
+          { name: "Dungeon Game", diff: "hard", lc: "174" },
+          { name: "Gold Mine Problem", diff: "medium", lc: "" },
+          { name: "Out of Boundary Paths", diff: "medium", lc: "576" },
+        ]
+      },
+      { id: "dp-strings", name: "DP on Strings",
+        desc: "Use 2D DP → index i,j represent substrings/subsequences → solve LCS, palindrome, or edit distance.",
+        problems: [
+          { name: "Longest Common Subsequence", diff: "medium", lc: "1143" },
+          { name: "Edit Distance", diff: "medium", lc: "72" },
+          { name: "Longest Palindromic Subsequence", diff: "medium", lc: "516" },
+          { name: "Distinct Subsequences", diff: "hard", lc: "115" },
+          { name: "Regular Expression Matching", diff: "hard", lc: "10" },
+          { name: "Wildcard Matching", diff: "hard", lc: "44" },
+          { name: "Interleaving String", diff: "medium", lc: "97" },
+          { name: "Minimum ASCII Delete Sum for Two Strings", diff: "medium", lc: "712" },
+          { name: "Shortest Common Supersequence", diff: "hard", lc: "1092" },
+          { name: "Count Palindromic Subsequences", diff: "hard", lc: "730" },
+        ]
+      },
+      { id: "dp-intervals", name: "DP on Intervals",
+        desc: "Track optimal solutions for subarrays/intervals → matrix chain, merging, or balloon burst patterns.",
+        problems: [
+          { name: "Burst Balloons", diff: "hard", lc: "312" },
+          { name: "Strange Printer", diff: "hard", lc: "664" },
+          { name: "Minimum Cost to Cut a Stick", diff: "hard", lc: "1547" },
+          { name: "Zuma Game", diff: "hard", lc: "488" },
+          { name: "Palindrome Partitioning II", diff: "hard", lc: "132" },
+          { name: "Remove Boxes", diff: "hard", lc: "546" },
+        ]
+      },
+      { id: "dp-trees", name: "DP on Trees / DAGs",
+        desc: "Recursion + memoization → track states along tree paths → post-order traversal.",
+        problems: [
+          { name: "House Robber III", diff: "medium", lc: "337" },
+          { name: "Binary Tree Cameras", diff: "hard", lc: "968" },
+          { name: "Unique Binary Search Trees II", diff: "medium", lc: "95" },
+          { name: "Minimum Cost Tree From Leaf Values", diff: "medium", lc: "1130" },
+          { name: "Longest ZigZag Path in Binary Tree", diff: "medium", lc: "1372" },
+          { name: "Sum of Distances in Tree", diff: "hard", lc: "834" },
+        ]
+      },
+      { id: "knapsack", name: "Knapsack / Subset Sum",
+        desc: "Track states based on weight/value → classic 0-1 / bounded / unbounded variants.",
+        problems: [
+          { name: "0/1 Knapsack", diff: "medium", lc: "" },
+          { name: "Partition Equal Subset Sum", diff: "medium", lc: "416" },
+          { name: "Target Sum", diff: "medium", lc: "494" },
+          { name: "Coin Change II", diff: "medium", lc: "518" },
+          { name: "Last Stone Weight II", diff: "medium", lc: "1049" },
+          { name: "Ones and Zeroes", diff: "medium", lc: "474" },
+          { name: "Number of Dice Rolls With Target Sum", diff: "medium", lc: "1155" },
+          { name: "Profitable Schemes", diff: "hard", lc: "879" },
+        ]
+      },
+      { id: "dp-stocks", name: "DP on Stocks",
+        desc: "State machine DP to track whether you are holding a stock or not.",
+        problems: [
+          { name: "Best Time to Buy and Sell Stock", diff: "easy", lc: "121" },
+          { name: "Best Time to Buy and Sell Stock II", diff: "medium", lc: "122" },
+          { name: "Best Time to Buy and Sell Stock III", diff: "hard", lc: "123" },
+          { name: "Best Time to Buy and Sell Stock IV", diff: "hard", lc: "188" },
+          { name: "Best Time to Buy and Sell Stock with Cooldown", diff: "medium", lc: "309" },
+          { name: "Best Time to Buy and Sell Stock with Transaction Fee", diff: "medium", lc: "714" },
+        ]
+      },
+    ]
+  },
+  {
+    id: "trie", name: "Trie", icon: "🌲", color: "#2dd4bf",
+    desc: "Tree-based data structure used for efficiently storing and retrieving keys in a dataset of strings.",
+    patterns: [
+      { id: "trie-basic", name: "Basic Trie Operations",
+        desc: "Build Trie → insert words → search full word or prefix efficiently.",
+        problems: [
+          { name: "Implement Trie (Prefix Tree)", diff: "medium", lc: "208" },
+          { name: "Design Search Autocomplete System", diff: "hard", lc: "642" },
+          { name: "Replace Words", diff: "medium", lc: "648" },
+          { name: "Search Suggestions System", diff: "medium", lc: "1268" },
+          { name: "Map Sum Pairs", diff: "medium", lc: "677" },
+        ]
+      },
+      { id: "word-break", name: "Word Break / Segmentation",
+        desc: "Use Trie for fast lookup → combine with DP or backtracking for word segmentation.",
+        problems: [
+          { name: "Word Break", diff: "medium", lc: "139" },
+          { name: "Word Break II", diff: "hard", lc: "140" },
+          { name: "Concatenated Words", diff: "hard", lc: "472" },
+          { name: "Add and Search Word - Data structure design", diff: "medium", lc: "211" },
+        ]
+      },
+      { id: "bitwise-trie", name: "Bitwise Trie / XOR",
+        desc: "Use Trie for binary representation of numbers → efficiently find maximum/minimum XOR.",
+        problems: [
+          { name: "Maximum XOR of Two Numbers in an Array", diff: "medium", lc: "421" },
+          { name: "Maximum XOR With an Element From Array", diff: "hard", lc: "1707" },
+          { name: "Sum of XOR of All Pairs", diff: "easy", lc: "" },
+        ]
+      },
+    ]
+  },
+  {
+    id: "bit-manipulation", name: "Bit Manipulation", icon: "💻", color: "#94a3b8",
+    desc: "Techniques that perform operations on data at the bit level.",
+    patterns: [
+      { id: "basic-bits", name: "Basic Bit Operations",
+        desc: "Use XOR / AND / OR / shift operations → detect single/missing numbers or count bits.",
+        problems: [
+          { name: "Single Number", diff: "easy", lc: "136" },
+          { name: "Single Number II", diff: "medium", lc: "137" },
+          { name: "Number of 1 Bits", diff: "easy", lc: "191" },
+          { name: "Counting Bits", diff: "easy", lc: "338" },
+          { name: "Missing Number", diff: "easy", lc: "268" },
+          { name: "Find the Duplicate Number", diff: "medium", lc: "287" },
+          { name: "Reverse Bits", diff: "easy", lc: "190" },
+          { name: "Power of Two", diff: "easy", lc: "231" },
+          { name: "Sum of Two Integers", diff: "medium", lc: "371" },
+        ]
+      },
+      { id: "subsets-bitmask", name: "Subsets / Bitmask",
+        desc: "Iterate through all subsets using bits → solve combinatorial or DP counting problems.",
+        problems: [
+          { name: "Subsets", diff: "medium", lc: "78" },
+          { name: "Maximum Product of Word Lengths", diff: "medium", lc: "318" },
+          { name: "Find the Longest Substring Containing Vowels in Even Counts", diff: "medium", lc: "1371" },
+        ]
+      },
+      { id: "advanced-xor", name: "Advanced XOR",
+        desc: "Use XOR properties → maximize/minimize XOR over array/subarray or ranges.",
+        problems: [
+          { name: "Maximum XOR of Two Numbers in an Array", diff: "medium", lc: "421" },
+          { name: "XOR Queries of a Subarray", diff: "medium", lc: "1310" },
+          { name: "Count Triplets That Can Form Two Arrays of Equal XOR", diff: "medium", lc: "1442" },
+          { name: "Minimum XOR Sum of Two Arrays", diff: "hard", lc: "1879" },
+        ]
+      },
+    ]
+  },
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let solved = JSON.parse(localStorage.getItem('rb_solved') || '{}');
+let diffFilter = 'all';
+let searchQuery = '';
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function lcURL(lc) {
+  if (!lc) return null;
+  return `https://leetcode.com/problems/${slugify(lc)}/`;
+}
+
+// We store slugs directly in data for simplicity
+function lcSlugURL(num, name) {
+  if (!num) return null;
+  const slug = name.toLowerCase()
+    .replace(/[^a-z0-9\s]/g, '')
+    .trim()
+    .replace(/\s+/g, '-');
+  return `https://leetcode.com/problems/${slug}/`;
+}
+
+function getSolvedKey(topicId, patternId, problemIdx) {
+  return `${topicId}__${patternId}__${problemIdx}`;
+}
+
+function countSolved(topicId, patternId, total) {
+  let c = 0;
+  for (let i = 0; i < total; i++) {
+    if (solved[getSolvedKey(topicId, patternId, i)]) c++;
+  }
+  return c;
+}
+
+function totalAllProblems() {
+  return DSA_DATA.reduce((a, t) => a + t.patterns.reduce((b, p) => b + p.problems.length, 0), 0);
+}
+
+function totalAllPatterns() {
+  return DSA_DATA.reduce((a, t) => a + t.patterns.length, 0);
+}
+
+function totalSolvedAll() {
+  return Object.values(solved).filter(Boolean).length;
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function render() {
+  const container = document.getElementById('mainContent');
+  container.innerHTML = '';
+
+  const query = searchQuery.toLowerCase();
+
+  DSA_DATA.forEach((topic, ti) => {
+    // filter patterns
+    const filteredPatterns = topic.patterns.map(pattern => {
+      const filteredProblems = pattern.problems.filter(p => {
+        const matchDiff = diffFilter === 'all' || p.diff === diffFilter;
+        const matchSearch = !query || p.name.toLowerCase().includes(query) || pattern.name.toLowerCase().includes(query) || topic.name.toLowerCase().includes(query);
+        return matchDiff && matchSearch;
+      });
+      return { ...pattern, problems: filteredProblems };
+    }).filter(p => p.problems.length > 0);
+
+    if (filteredPatterns.length === 0) return;
+
+    const totalProblemsInTopic = filteredPatterns.reduce((a, p) => a + p.problems.length, 0);
+    const section = document.createElement('div');
+    section.className = 'topic-section';
+    section.style.animationDelay = `${ti * 0.05}s`;
+
+    section.innerHTML = `
+      <div class="topic-header">
+        <div class="topic-icon" style="background:${topic.color}18; color:${topic.color}; font-size:1.4rem; width:48px; height:48px; border-radius:12px;">${topic.icon}</div>
+        <div class="topic-meta">
+          <div class="topic-name">${topic.name}</div>
+          <div class="topic-desc">${topic.desc}</div>
+        </div>
+        <div class="topic-count">${totalProblemsInTopic} problems</div>
+      </div>
+    `;
+
+    filteredPatterns.forEach(pattern => {
+      const total = pattern.problems.length;
+      const done = countSolved(topic.id, pattern.id, total);
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      const card = document.createElement('div');
+      card.className = 'pattern-card';
+      card.dataset.topicId = topic.id;
+      card.dataset.patternId = pattern.id;
+
+      card.innerHTML = `
+        <div class="pattern-header">
+          <div class="pattern-dot"></div>
+          <div class="pattern-info">
+            <div class="pattern-name">${pattern.name}</div>
+            <div class="pattern-desc">${pattern.desc}</div>
+          </div>
+          <div class="pattern-right">
+            <div class="progress-wrap">
+              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <span class="progress-text">${done}/${total}</span>
+            </div>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+        </div>
+        <div class="problem-list">
+          ${pattern.problems.map((p, i) => {
+            const key = getSolvedKey(topic.id, pattern.id, i);
+            const isDone = !!solved[key];
+            const url = lcSlugURL(p.lc, p.name);
+            return `
+              <a class="problem-item" href="${url || '#'}" target="${url ? '_blank' : '_self'}" rel="noopener" data-key="${key}" data-has-url="${!!url}">
+                <div class="problem-check ${isDone ? 'done' : ''}" data-check-key="${key}"></div>
+                <span class="problem-num">${String(i + 1).padStart(2, '0')}</span>
+                <span class="problem-name">${p.name}</span>
+                <span class="diff-badge diff-${p.diff}">${p.diff}</span>
+                ${url ? `<span class="lc-link"><svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>LC</span>` : ''}
+              </a>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      // toggle open/close
+      card.querySelector('.pattern-header').addEventListener('click', (e) => {
+        card.classList.toggle('open');
+      });
+
+      // checkboxes
+      card.querySelectorAll('[data-check-key]').forEach(chk => {
+        chk.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const k = chk.dataset.checkKey;
+          solved[k] = !solved[k];
+          localStorage.setItem('rb_solved', JSON.stringify(solved));
+          chk.classList.toggle('done', solved[k]);
+          updateProgressForCard(card, topic.id, pattern.id, total);
+          updateStats();
+          showToast(solved[k] ? '✓ Marked as solved!' : 'Marked as unsolved');
+        });
+      });
+
+      section.appendChild(card);
+    });
+
+    container.appendChild(section);
+  });
+}
+
+function updateProgressForCard(card, topicId, patternId, total) {
+  const done = countSolved(topicId, patternId, total);
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  card.querySelector('.progress-fill').style.width = pct + '%';
+  card.querySelector('.progress-text').textContent = `${done}/${total}`;
+}
+
+function updateStats() {
+  document.getElementById('totalProblems').textContent = totalAllProblems();
+  document.getElementById('totalPatterns').textContent = totalAllPatterns();
+  document.getElementById('solvedCount').textContent = totalSolvedAll();
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ─── SEARCH ───────────────────────────────────────────────────────────────────
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  searchQuery = e.target.value;
+  render();
+});
+
+// ─── DIFF FILTER ─────────────────────────────────────────────────────────────
+document.getElementById('diffFilter').addEventListener('click', (e) => {
+  const pill = e.target.closest('[data-diff]');
+  if (!pill) return;
+  diffFilter = pill.dataset.diff;
+  document.querySelectorAll('[data-diff]').forEach(p => p.classList.remove('active'));
+  pill.classList.add('active');
+  render();
+});
+
+// ─── SCROLL TOP ───────────────────────────────────────────────────────────────
+const scrollBtn = document.getElementById('scrollTop');
+window.addEventListener('scroll', () => {
+  scrollBtn.classList.toggle('show', window.scrollY > 400);
+});
+scrollBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+// ─── KEYBOARD SEARCH ─────────────────────────────────────────────────────────
+document.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault();
+    document.getElementById('searchInput').focus();
+  }
+  if (e.key === 'Escape') {
+    document.getElementById('searchInput').blur();
+  }
+});
+
+// ─── NAV TABS (placeholder) ───────────────────────────────────────────────────
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+  });
+});
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+updateStats();
+render();
+</script>
+</body>
+</html>
